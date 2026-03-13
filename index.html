@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Employee V4 — WhatsApp At a Glance</title>
+  <meta name="description" content="AI Employee V4 WhatsApp integration overview - Incoming and outgoing flow visualization">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Header Section -->
+<header class="header">
+  <div class="logo" aria-label="AI Employee V4 Logo">
+    <span class="logo-dot" aria-hidden="true">●</span> 
+    <span class="logo-text">AI Employee V4</span>
+  </div>
+  <h1>AI Employee <em class="highlight">At a Glance</em></h1>
+  <p>Hybrid MCP + Playwright + Claude Haiku Brain</p>
+</header>
+
+<!-- Main Content Grid -->
+<main class="grid" aria-label="WhatsApp Flow Overview">
+
+  <!-- INCOMING FLOW SECTION -->
+  <article class="card incoming" aria-labelledby="incoming-title">
+    <header class="card-label">
+      <div class="icon" aria-hidden="true">📥</div>
+      <h2 id="incoming-title" class="title">Incoming Flow</h2>
+      <strong class="badge" role="text">Detection</strong>
+    </header>
+    
+    <section class="flow" aria-label="Incoming message process steps">
+      <ol class="step-list">
+        <li class="step">
+          <strong class="step-num" aria-label="Step 1">1</strong>
+          <div class="step-body">
+            <h3 class="step-title">Playwright Watcher Polls</h3>
+            <p class="step-desc">Opens WhatsApp Web in Chromium (persistent auth profile). Polls every <strong>30s</strong> for new unread messages.</p>
+            <strong class="tag tag-blue" role="status">whatsapp_watcher.py</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 2">2</strong>
+          <div class="step-body">
+            <h3 class="step-title">Detects New Message</h3>
+            <p class="step-desc">Reads sender name, message text. Checks for <strong>urgent / high-priority</strong> keywords in content.</p>
+            <strong class="tag tag-yellow" role="status">Keyword Scan</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 3">3</strong>
+          <div class="step-body">
+            <h3 class="step-title">Fires Windows Notification</h3>
+            <p class="step-desc">Winsound beep + Plyer popup alert. Dedup check via <code>processed_whatsapp.json</code> — won't re-trigger.</p>
+            <strong class="tag tag-cyan" role="status">🔔 Alert</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 4">4</strong>
+          <div class="step-body">
+            <h3 class="step-title">Writes to Vault</h3>
+            <p class="step-desc">Saves <code>WHATSAPP_{sender}_{ts}.md</code> into <strong>Incoming/</strong> folder.</p>
+            <strong class="tag tag-green" role="status">Obsidian Vault</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 5">5</strong>
+          <div class="step-body">
+            <h3 class="step-title">Brain Triggered</h3>
+            <p class="step-desc"><code>handle_whatsapp_trigger()</code> called → Claude decides action → writes to <strong>Needs_Action/</strong> if reply needed.</p>
+            <strong class="tag tag-blue" role="status">ClaudeBrain</strong>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </article>
+
+  <!-- OUTGOING FLOW SECTION -->
+  <article class="card outgoing" aria-labelledby="outgoing-title">
+    <header class="card-label">
+      <div class="icon" aria-hidden="true">📤</div>
+      <h2 id="outgoing-title" class="title">Outgoing Flow</h2>
+      <strong class="badge" role="text">Execution</strong>
+    </header>
+    
+    <section class="flow" aria-label="Outgoing message process steps">
+      <ol class="step-list">
+        <li class="step">
+          <strong class="step-num" aria-label="Step 1">1</strong>
+          <div class="step-body">
+            <h3 class="step-title">Task Written</h3>
+            <p class="step-desc">You type task in CLI (or Brain auto-creates from trigger). Brain writes <code>WHATSAPP_TO_{number}_{ts}.md</code> to <strong>Needs_Action/</strong>.</p>
+            <strong class="tag tag-green" role="status">CLI / Auto</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 2">2</strong>
+          <div class="step-body">
+            <h3 class="step-title">Orchestrator Detects</h3>
+            <p class="step-desc">Watchdog fires instantly. Dedup lock prevents double run. Spawns <strong>whatsapp_executor.py</strong> thread.</p>
+            <strong class="tag tag-cyan" role="status">orchestrator_full_parallel.py</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 3">3</strong>
+          <div class="step-body">
+            <h3 class="step-title">Executor Reads Task</h3>
+            <p class="step-desc">Parses YAML frontmatter from <code>.md</code> file — extracts recipient number, message body.</p>
+            <strong class="tag tag-blue" role="status">YAML Parse</strong>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 4">4</strong>
+          <div class="step-body">
+            <h3 class="step-title">Sends via Playwright</h3>
+            <p class="step-desc">Browser opens WhatsApp Web, finds contact, types + sends message. Twilio API fallback if needed. Timeout: <strong>180s</strong>.</p>
+            <div class="tag-group">
+              <strong class="tag tag-yellow" role="status">Playwright Browser</strong>
+              <strong class="tag tag-red" role="status">Twilio Fallback</strong>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <strong class="step-num" aria-label="Step 5">5</strong>
+          <div class="step-body">
+            <h3 class="step-title">Task Completed</h3>
+            <p class="step-desc">File moved <strong>Needs_Action/ → Completed/</strong>. Status.md updated. CEO Briefing logs the delivery.</p>
+            <strong class="tag tag-green" role="status">✓ Done</strong>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </article>
+
+</main>
+
+<!-- END POINT SECTION -->
+<section class="endpoint-bar" aria-label="End-to-end flow summary">
+  <div class="ep-icon" aria-hidden="true">🏁</div>
+  <div class="ep-content">
+    <h2 class="ep-title">After running <code>python main.py</code> — what happens end to end</h2>
+    <p class="ep-desc">
+      main.py starts → launches 6 watchers + 2 executors (3s stagger) → ClaudeBrain ready → WhatsApp watcher polls every 30s → new message detected → Vault write → Brain processes → task file to Needs_Action/ → Orchestrator picks up → whatsapp_executor sends via browser → file moves to Completed/ → Status.md updated → CEO Briefing generated
+    </p>
+  </div>
+  <aside class="ep-tags" aria-label="Technology tags">
+    <strong class="tag tag-green" role="status">V4 Hybrid</strong>
+    <strong class="tag tag-blue" role="status">Haiku Brain</strong>
+    <strong class="tag tag-cyan" role="status">MCP + Playwright</strong>
+  </aside>
+</section>
+
+<!-- TIMELINE SECTION -->
+<nav class="timeline" aria-label="Process timeline">
+  <div class="tl-node" data-dot-color="green">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">python main.py</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="cyan">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Watchers start</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="yellow">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Message detected</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="green">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Vault write</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="cyan">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Brain decides</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="yellow">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Needs_Action/</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="green">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Executor sends</strong>
+  </div>
+  <div class="tl-line" aria-hidden="true" role="presentation"></div>
+  
+  <div class="tl-node" data-dot-color="red">
+    <div class="tl-dot" aria-hidden="true" role="presentation"></div>
+    <strong class="tl-label">Completed/ ✓</strong>
+  </div>
+</nav>
+
+<!-- FOOTER -->
+<footer class="footer" role="contentinfo">
+  <p>AI Employee At a Glance · 2026-03-12</p>
+</footer>
+
+</body>
+</html>
