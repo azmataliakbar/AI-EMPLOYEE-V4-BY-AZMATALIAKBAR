@@ -1494,7 +1494,8 @@ em.highlight::after {
 
 .footer {
   text-align: center;
-  color: var(--muted);
+  color: #ffffff;
+  font-weight: bold;
   letter-spacing: 0.08em;
   animation: fadeIn 1s ease-out;
   animation-delay: 1s;
